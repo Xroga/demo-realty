@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Xroga AI | SummitView Realty – Intelligent Real Estate Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+        }
+
+        .page-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ========== FLOATING CHAT WIDGET ========== */
+        .chat-floating {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chat-widget {
+            width: 420px;
+            max-width: calc(100vw - 40px);
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            transition: all 0.25s ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-widget.minimized {
+            width: auto;
+            background: #0f2b3d;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+
+        .chat-widget.minimized .chat-header-min {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .chat-widget.minimized .chat-inner {
+            display: none;
+        }
+
+        .chat-header-min {
+            display: none;
+        }
+
+        .chat-inner {
+            display: flex;
+            flex-direction: column;
+            height: 900px;
+            max-height: 90vh;
+        }
+
+        .chat-header {
+            background: #0f2b3d;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .chat-header h3 {
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .minimize-chat {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .minimize-chat:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 92%;
+        }
+
+        .user-message {
+            align-self: flex-end;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            width: 100%;
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .user-message .bubble {
+            background: #0f2b3d;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message .bubble {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        /* structured content inside bot bubble */
+        .bot-message .bubble h1,
+        .bot-message .bubble h2,
+        .bot-message .bubble h3 {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .bot-message .bubble h1 {
+            font-size: 1.35rem;
+            color: #0f2b3d;
+            border-left: 4px solid #f7b32b;
+            padding-left: 10px;
+        }
+
+        .bot-message .bubble h2 {
+            font-size: 1.2rem;
+            color: #1e3a5f;
+            margin-top: 0.75rem;
+        }
+
+        .bot-message .bubble h3 {
+            font-size: 1rem;
+            color: #2c6e9e;
+        }
+
+        .bot-message .bubble ul,
+        .bot-message .bubble ol {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .bot-message .bubble li {
+            margin: 0.3rem 0;
+        }
+
+        .bot-message .bubble p {
+            margin: 0.5rem 0;
+        }
+
+        .bot-message .bubble strong {
+            color: #0f2b3d;
+            font-weight: 700;
+        }
+
+        .bot-message .bubble hr {
+            margin: 0.7rem 0;
+            border: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .lead-form-chat {
+            background: white;
+            padding: 12px;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .lead-form-chat input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            outline: none;
+        }
+
+        .lead-form-chat input:focus {
+            border-color: #f7b32b;
+        }
+
+        .lead-form-chat button {
+            width: 100%;
+            background: #f7b32b;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+
+        .lead-form-chat button:hover {
+            background: #e09d1a;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 12px;
+            gap: 8px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 40px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .chat-input-area input:focus {
+            border-color: #f7b32b;
+        }
+
+        .chat-input-area button {
+            background: #0f2b3d;
+            border: none;
+            width: 40px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chat-input-area button:hover:not(:disabled) {
+            background: #1e4a6e;
+        }
+
+        .chat-input-area button:disabled,
+        .chat-input-area input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .property-card-mini {
+            background: #ffffff;
+            border-radius: 16px;
+            margin-top: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2ff;
+        }
+
+        .property-grid-chat {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .tour-property-btn {
+            background: #f7b32b;
+            border: none;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .tour-property-btn:hover {
+            background: #e09d1a;
+        }
+
+        .footer-chat-note {
+            font-size: 0.6rem;
+            text-align: center;
+            padding: 8px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        @media (max-width: 640px) {
+            .chat-widget {
+                width: 350px;
+            }
+
+            .property-grid-chat {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== MADISON SECTION (FULLY STYLED) ========== */
+        .xroga-madison-section {
+            --primary: #1e3a5f;
+            --primary-dark: #0f2b44;
+            --accent: #f7b32b;
+            --accent-dark: #e09d1a;
+            --gray-light: #f8fafc;
+            --gray: #e2e8f0;
+            --text-muted: #334155;
+            --white: #ffffff;
+            font-family: 'Inter', system-ui;
+            background: linear-gradient(135deg, #f0f9ff 0%, #eef2f6 100%);
+            width: 100%;
+            padding: 3rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .madison-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .madison-hero {
+            background: linear-gradient(120deg, #1e3a5f 0%, #1e4d6f 100%);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .hero-desc {
+            font-size: 1rem;
+            max-width: 80%;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            .hero-desc {
+                max-width: 100%;
+            }
+        }
+
+        .grid-4,
+        .grid-3 {
+            display: grid;
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            box-shadow: 0 10px 15px -6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            color: #1e3a5f;
+        }
+
+        .bullet-list {
+            list-style: none;
+            margin-top: 0.8rem;
+        }
+
+        .bullet-list li {
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bullet-list li i {
+            color: #2c8c6e;
+            width: 1.2rem;
+        }
+
+        .learn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e3a5f;
+            text-decoration: none;
+            transition: gap 0.2s;
+        }
+
+        .learn-link i {
+            font-size: 0.7rem;
+        }
+
+        .learn-link:hover {
+            gap: 0.6rem;
+            color: #f7b32b;
+        }
+
+        .website-ai {
+            background: linear-gradient(145deg, #ffffff, #fef9e6);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .website-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .badge-light {
+            background: #1e3a5f;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .feature-grid-website {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .website-feature {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .small-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .security-note {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            color: #475569;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .xroga-footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        }
+    </style>
+</head>
+<body>
+<div class="page-content">
+    <!-- Xroga Madison Section – Brand & Sales Pitch -->
+    <div class="xroga-madison-section">
+        <div class="madison-container">
+            <div class="madison-hero">
+                <div class="hero-badge"><i class="fas fa-robot"></i> Xroga AI · SummitView Realty</div>
+                <div class="hero-title">AI Agent That <span style="color:#f7b32b;">Converts & Closes</span><br>90% Booking Accuracy*</div>
+                <div class="hero-stats">
+                    <div class="stat-item">⏱️ 24/7 Instant Response</div>
+                    <div class="stat-item">✅ 90% Lead-to-Tour</div>
+                    <div class="stat-item">🤝 Human Handoff Ready</div>
+                    <div class="stat-item">📈 Pre-qualified Buyers</div>
+                </div>
+                <div class="hero-desc">From first click → qualified lead → confirmed showing. Xroga AI engages, nurtures, and schedules while you focus on closing.</div>
+            </div>
+
+            <h2 style="margin-bottom: 1rem;">🚀 AI Growth Engines for Real Estate</h2>
+            <div class="grid-4">
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-home"></i></div><h3>Buyer & Seller AI</h3><p>Capture intent, qualify budget & timeline, book tours automatically.</p></div>
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-building"></i></div><h3>Property Management AI</h3><p>Leasing, maintenance requests, owner reports — 24/7 automated.</p></div>
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-users"></i></div><h3>Recruiting Chatbot</h3><p>Scale brokerage with AI vetting + interview scheduling.</p></div>
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-hand-holding-usd"></i></div><h3>Mortgage Assistant</h3><p>Pre-approvals, DTI calculator, first-time buyer guidance.</p></div>
+            </div>
+
+            <div style="margin: 2rem 0 1rem;"><h2 style="margin-bottom: 0.25rem;">⚡ Lead-to-Human Workflow</h2><p style="color: #334155;">Intelligent conversation engine that pre-qualifies then escalates.</p></div>
+            <div class="grid-3">
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-comments"></i></div><h3>Lead Engagement</h3><p>Xroga engages visitors 24/7, uncovers needs, and turns them into qualified leads.</p><ul class="bullet-list"><li><i class="fas fa-check-circle"></i> Engage every visitor</li><li><i class="fas fa-check-circle"></i> Answer real estate questions</li><li><i class="fas fa-check-circle"></i> Build rapport with prospects</li></ul><a href="#" class="learn-link">Learn more <i class="fas fa-arrow-right"></i></a></div>
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-user-check"></i></div><h3>Lead Capturing</h3><p>Captures timeline, budget, property preferences, and contact info – books meetings directly.</p><ul class="bullet-list"><li><i class="fas fa-bell"></i> Instant notifications</li><li><i class="fas fa-file-alt"></i> Conversation summaries</li><li><i class="fas fa-chart-line"></i> CRM integration</li></ul><a href="#" class="learn-link">Learn more <i class="fas fa-arrow-right"></i></a></div>
+                <div class="feature-card"><div class="card-icon"><i class="fas fa-handshake"></i></div><h3>Handle & Escalate</h3><p>Answers questions, provides market insights, and <strong>escalates pre-qualified leads</strong> to human agents.</p><ul class="bullet-list"><li><i class="fas fa-brain"></i> Recognize lead intent</li><li><i class="fas fa-address-card"></i> Capture contact info</li><li><i class="fas fa-calendar-check"></i> Book meetings + human handoff</li></ul><a href="#" class="learn-link">Learn more <i class="fas fa-arrow-right"></i></a></div>
+            </div>
+
+            <div class="website-ai">
+                <div class="website-header"><h2 style="font-size: 1.6rem;">🤖 AI Chatbot for Your Website</h2><div class="badge-light"><i class="fas fa-clock"></i> Deploy in minutes</div></div>
+                <p style="margin-bottom: 1rem;">Train on your documents, website, or property data. Answer 24/7, capture leads, and support visitors across all channels.</p>
+                <div class="feature-grid-website">
+                    <div class="website-feature"><i class="fas fa-globe"></i> Website</div>
+                    <div class="website-feature"><i class="fab fa-whatsapp"></i> WhatsApp</div>
+                    <div class="website-feature"><i class="fab fa-instagram"></i> Instagram</div>
+                    <div class="website-feature"><i class="fab fa-facebook-messenger"></i> Messenger</div>
+                    <div class="website-feature"><i class="fab fa-telegram"></i> Telegram</div>
+                    <div class="website-feature"><i class="fas fa-envelope"></i> Email</div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: space-between; align-items: center; margin: 1rem 0;">
+                    <div><i class="fas fa-language"></i> <strong>95+ languages</strong></div>
+                    <div><i class="fas fa-palette"></i> <strong>Custom branding</strong></div>
+                    <div><i class="fas fa-shield-alt"></i> <strong>Military-grade encryption</strong></div>
+                </div>
+                <hr>
+                <div class="security-note"><span><i class="fas fa-database"></i> Use your docs, website, or custom scripts — Xroga learns your brand voice.</span><span><i class="fas fa-code"></i> Simple embed · No code conflicts</span></div>
+            </div>
+            <div class="xroga-footer"><i class="fas fa-chat"></i> Xroga AI — Real Estate Conversion Engine · © 2025</div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Chat Widget -->
+<div class="chat-floating">
+    <div class="chat-widget minimized" id="chatWidget">
+        <div class="chat-header-min" id="chatHeaderMin">
+            <i class="fas fa-comment-dots"></i> <span>Xroga AI — Live Agent</span>
+            <i class="fas fa-expand" style="margin-left: 8px;"></i>
+        </div>
+        <div class="chat-inner">
+            <div class="chat-header">
+                <h3><i class="fas fa-robot"></i> Xroga AI | SummitView Realty</h3>
+                <button class="minimize-chat" id="minimizeChatBtn"><i class="fas fa-minus"></i></button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="lead-form-chat" id="leadFormChat">
+                <input type="text" id="leadNameChat" placeholder="Full name">
+                <input type="email" id="leadEmailChat" placeholder="Email address">
+                <input type="tel" id="leadPhoneChat" placeholder="Phone number">
+                <button id="submitLeadChat">🚀 Unlock VIP Access & Tours</button>
+                <div id="leadErrorChat" style="color:#c2410c; font-size:0.7rem; margin-top:4px;"></div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInputChat" placeholder="Ask about Portland homes, mortgage, or schedule a tour..." disabled>
+                <button id="sendChatBtn" disabled><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="footer-chat-note"><i class="fas fa-phone-alt"></i> Hotline: +1 (503) 888-TOUR | Mon-Sat 9am-7pm</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- CONFIGURATION ----------
+        const GROQ_API_KEY = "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";
+        const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+        const MODEL = "llama-3.3-70b-versatile";
+
+        // Properties data (Portland)
+        const properties = [
+            { id:1, address:"8336 NW Thompson Rd, Portland, OR 97229", price:899000, beds:4, baths:3.5, sqft:6392, type:"Foreclosure" },
+            { id:2, address:"6636 N Richmond Ave, Portland, OR 97203", price:179950, beds:2, baths:1, sqft:698, type:"House" },
+            { id:3, address:"Adams Plan, Sunset Village, OR 97267", price:469900, beds:3, baths:2, sqft:1285, type:"New Construction" },
+            { id:4, address:"1439 NW Josephine Ter, Portland, OR 97229", price:1139579, beds:4, baths:2.5, sqft:2345, type:"New Construction" },
+            { id:5, address:"805 SE 197th Ave, Portland, OR 97233", price:203000, beds:2, baths:1, sqft:846, type:"Foreclosure" },
+            { id:6, address:"9926 NW Justus Ln, Portland, OR 97229", price:500000, beds:3, baths:2.5, sqft:1575, type:"House" },
+            { id:7, address:"12171 SW Autumnview St, Portland, OR 97224", price:749900, beds:4, baths:3, sqft:2817, type:"New Construction" },
+            { id:8, address:"2934 SW Montgomery Dr, Portland, OR 97201", price:1625000, beds:3, baths:2.5, sqft:3926, type:"Luxury" }
+        ];
+
+        let leadCaptured = false;
+        let leadData = { name: "", email: "", phone: "" };
+        
+        // System prompt enforcing structured, organized responses (headings, bold, lists)
+        let chatHistory = [{ role: "system", content: `You are Xroga AI, senior real estate agent for SummitView Realty. Your goal: sell, qualify, and inform with crystal-clear structure. 
+        **Formatting rules (MANDATORY):**
+        - Use # Title for main topics, ## Section for subtopics.
+        - Use **bold** for key numbers, prices, and benefits.
+        - Use bullet points (- item) for features or steps.
+        - Use numbered lists for step-by-step guidance.
+        - Keep answers scannable, never dense paragraphs.
+        - Provide mortgage tips (28/36 rule), market insights.
+        - For Portland listings, highlight price, beds, unique selling point.
+        - Never ask for lead info after captured (name/email/phone already stored).
+        - Be warm, confident, sales-oriented. Use emojis 🏠💰📞.
+        - Organize every response with headings or bullet points when possible.` }];
+
+        // DOM elements
+        const messagesDiv = document.getElementById("chatMessages");
+        const leadFormDiv = document.getElementById("leadFormChat");
+        const chatInput = document.getElementById("chatInputChat");
+        const sendBtn = document.getElementById("sendChatBtn");
+        const submitLeadBtn = document.getElementById("submitLeadChat");
+        const widget = document.getElementById("chatWidget");
+        const minimizeBtn = document.getElementById("minimizeChatBtn");
+        const headerMin = document.getElementById("chatHeaderMin");
+
+        // Helper: escape HTML
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/\n/g, '<br>');
+        }
+
+        // Convert markdown-style text to structured HTML (headings, lists, bold)
+        function formatStructuredMessage(text) {
+            let escaped = text.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+            escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            const lines = escaped.split(/\r?\n/);
+            let resultHtml = '';
+            let inList = false;
+            let listType = null;
+            let listItems = [];
+            
+            function flushList() {
+                if (listItems.length === 0) return;
+                const tag = listType === 'ul' ? 'ul' : 'ol';
+                resultHtml += `<${tag}>${listItems.map(li => `<li>${li.trim()}</li>`).join('')}</${tag}>`;
+                listItems = [];
+                inList = false;
+                listType = null;
+            }
+            
+            for (let line of lines) {
+                if (line.match(/^#\s/)) { flushList(); resultHtml += `<h1>${line.replace(/^#\s+/, '')}</h1>`; }
+                else if (line.match(/^##\s/)) { flushList(); resultHtml += `<h2>${line.replace(/^##\s+/, '')}</h2>`; }
+                else if (line.match(/^###\s/)) { flushList(); resultHtml += `<h3>${line.replace(/^###\s+/, '')}</h3>`; }
+                else if (line.match(/^[\-\*]\s/)) {
+                    if (!inList || listType !== 'ul') flushList();
+                    listType = 'ul';
+                    inList = true;
+                    listItems.push(line.replace(/^[\-\*]\s+/, ''));
+                }
+                else if (line.match(/^\d+\.\s/)) {
+                    if (!inList || listType !== 'ol') flushList();
+                    listType = 'ol';
+                    inList = true;
+                    listItems.push(line.replace(/^\d+\.\s+/, ''));
+                }
+                else if (line.trim() === '') { flushList(); resultHtml += '<br>'; }
+                else { flushList(); if (line.trim().length) resultHtml += `<p>${line}</p>`; }
+            }
+            flushList();
+            return resultHtml.replace(/<br>\s*<br>/g, '<br>');
+        }
+
+        function addMessage(role, rawText, isCustomHtml = false) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `message ${role === 'user' ? 'user-message' : 'bot-message'}`;
+            if (role === 'user') {
+                msgDiv.innerHTML = `<div class="bubble">${escapeHtml(rawText)}</div>`;
+            } else {
+                const content = isCustomHtml ? rawText : formatStructuredMessage(rawText);
+                msgDiv.innerHTML = `<div class="bubble">${content}</div>`;
+            }
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Show property cards with tour buttons
+        function showPropertyCards(filtered) {
+            let cardsHtml = `<div style="margin-top:10px;"><strong>🏡 Matching Properties</strong><div class="property-grid-chat">`;
+            filtered.forEach(p => {
+                cardsHtml += `<div class="property-card-mini">
+                    <b>$${p.price.toLocaleString()}</b><br>${p.address.substring(0,35)}<br>🛏️ ${p.beds} 🛁 ${p.baths}<br><span style="font-size:0.7rem;">${p.type}</span><br>
+                    <button class="tour-property-btn" data-id="${p.id}">📅 Request Tour</button>
+                </div>`;
+            });
+            cardsHtml += `</div></div>`;
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = cardsHtml;
+            messagesDiv.appendChild(tempDiv);
+            // Attach event listeners to new buttons
+            document.querySelectorAll('.tour-property-btn').forEach(btn => {
+                btn.removeEventListener('click', window.tourHandler);
+                const handler = (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    const prop = properties.find(p => p.id === id);
+                    addMessage("bot", `✅ **Tour request received!** A SummitView agent will call ${leadData.phone} within 1 hour to confirm your visit for ${prop.address.substring(0,40)}. Hotline: +1 (503) 888-TOUR`, true);
+                };
+                btn.addEventListener('click', handler);
+                window.tourHandler = handler;
+            });
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Groq API call
+        async function callGroq(userMsg) {
+            chatHistory.push({ role: "user", content: userMsg });
+            try {
+                const response = await fetch(GROQ_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_API_KEY}` },
+                    body: JSON.stringify({ model: MODEL, messages: chatHistory, temperature: 0.65 })
+                });
+                const data = await response.json();
+                if (!data.choices || !data.choices[0]) throw new Error("Invalid response");
+                const reply = data.choices[0].message.content;
+                chatHistory.push({ role: "assistant", content: reply });
+                addMessage("assistant", reply, false);
+                return reply;
+            } catch (err) {
+                console.error(err);
+                addMessage("assistant", "⚠️ **Service temporarily busy** – please refresh or call +1 (503) 888-TOUR.", true);
+                return "";
+            }
+        }
+
+        // Send message handler
+        async function sendChatMessage() {
+            if (!leadCaptured) {
+                addMessage("bot", "🔐 **Please complete the VIP form** (name, email, phone) to unlock full AI assistance + tour scheduling.", true);
+                return;
+            }
+            const text = chatInput.value.trim();
+            if (!text) return;
+            addMessage("user", text);
+            chatInput.value = "";
+            await callGroq(text);
+            
+            // Property detection for quick cards
+            const lower = text.toLowerCase();
+            if (lower.match(/home|house|property|listing|show me|homes|bed|bath|under \$|foreclosure|new construction/i)) {
+                let filtered = [];
+                if (lower.includes("under 300k") || lower.includes("budget")) filtered = properties.filter(p => p.price < 400000);
+                else if (lower.includes("luxury") || lower.includes("premium")) filtered = properties.filter(p => p.price > 1000000);
+                else if (lower.includes("4 bed")) filtered = properties.filter(p => p.beds >= 4);
+                else if (lower.includes("new construction")) filtered = properties.filter(p => p.type === "New Construction");
+                else filtered = properties.filter(p => p.price < 800000);
+                if (filtered.length) showPropertyCards(filtered.slice(0, 4));
+                else showPropertyCards(properties.slice(0, 3));
+            }
+        }
+
+        // Lead capture
+        submitLeadBtn.onclick = () => {
+            const name = document.getElementById("leadNameChat").value.trim();
+            const email = document.getElementById("leadEmailChat").value.trim();
+            const phone = document.getElementById("leadPhoneChat").value.trim();
+            if (!name || !email || !phone) {
+                document.getElementById("leadErrorChat").innerText = "All fields required for VIP access.";
+                return;
+            }
+            leadData = { name, email, phone };
+            leadCaptured = true;
+            localStorage.setItem("summitview_lead", JSON.stringify(leadData));
+            leadFormDiv.innerHTML = `<div style="padding:10px; background:#e0f2e9; border-radius:16px; text-align:center;">✅ <strong>Welcome ${name}!</strong> Lead secured. You can now chat and request tours.</div>`;
+            chatInput.disabled = false;
+            sendBtn.disabled = false;
+            const welcomeMsg = `# 🏆 Welcome to SummitView Realty, ${name}! \n\n## 🔥 Your AI agent is ready\n\n✅ **Exclusive benefits unlocked:**\n- Instant tour scheduling\n- Portland market insights\n- Foreclosure & new construction alerts\n\n💬 **Ask me anything:** budget-friendly homes, mortgage pre-approval, or open houses. Let’s find your dream property.`;
+            addMessage("assistant", welcomeMsg, false);
+            callGroq(`New lead: ${name}, ${email}, ${phone}. Provide warm welcome and offer assistance with Portland listings.`);
+        };
+
+        function restoreLead() {
+            const stored = localStorage.getItem("summitview_lead");
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (parsed.name && parsed.email && parsed.phone) {
+                    leadData = parsed; leadCaptured = true;
+                    leadFormDiv.innerHTML = `<div style="padding:10px; background:#e0f2e9; border-radius:16px;">✅ Welcome back <strong>${parsed.name}</strong> — VIP session active.</div>`;
+                    chatInput.disabled = false; sendBtn.disabled = false;
+                    addMessage("assistant", "# 👋 Welcome back! \n\nYour Xroga AI agent is ready. Ask about new Portland listings, schedule a tour, or get mortgage insights.", false);
+                }
+            } else {
+                addMessage("assistant", "✨ **Hello! I'm Xroga AI.** \n\nFill the short form above (name, email, phone) to unlock: \n- **Instant property alerts** \n- **Tour scheduling** \n- **Personalized mortgage help** \n\nLet's get you into your next home! 🏡", false);
+            }
+        }
+
+        function toggleMinimize() { widget.classList.toggle("minimized"); }
+        minimizeBtn.onclick = toggleMinimize;
+        headerMin.onclick = toggleMinimize;
+        sendBtn.onclick = sendChatMessage;
+        chatInput.onkeypress = (e) => { if(e.key === "Enter") sendChatMessage(); };
+        
+        restoreLead();
+    })();
+</script>
+</body>
+</html>
